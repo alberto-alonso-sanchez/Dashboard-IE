@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ejecutivo | Rendimiento de Marketing</title>
+    <!-- Incluimos Chart.js para los gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Incluimos una fuente limpia y moderna de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7fb;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 2rem;
+        }
+        header {
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--text-main);
+        }
+        header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+        /* Grid para las tarjetas de métricas */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--primary);
+        }
+        .kpi-card:nth-child(even) { border-top-color: var(--success); }
+        .kpi-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .kpi-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        .kpi-card .formula {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        /* Grid para los gráficos */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+        .chart-container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .chart-container h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+        }
+        canvas {
+            width: 100% !important;
+            max-height: 350px;
+        }
+        /* Responsivo */
+        @media (max-width: 900px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📊 Resumen Ejecutivo de E-commerce y Marketing</h1>
+        <p>Análisis global de rendimiento multicanal. Datos consolidados de Inversión, Tráfico y Ventas.</p>
+    </header>
+
+    <!-- Tarjetas de Métricas Principales -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h3>Ingresos Totales</h3>
+            <div class="value">$31,825,134</div>
+            <div class="formula">Facturación Global</div>
+        </div>
+        <div class="kpi-card">
+            <h3>ROAS</h3>
+            <div class="value">31.25x</div>
+            <div class="formula">Ingresos / Inversión</div>
+        </div>
+        <div class="kpi-card">
+            <h3>ROI Simple</h3>
+            <div class="value">3025.3%</div>
+            <div class="formula">(Ingresos - Inv.) / Inv.</div>
+        </div>
+        <div class="kpi-card">
+            <h3>Tasa de Conversión</h3>
+            <div class="value">2.30%</div>
+            <div class="formula">Transacciones / Sesiones</div>
+        </div>
+        <div class="kpi-card">
+            <h3>CPA (Coste por Adquisición)</h3>
+            <div class="value">$2.86</div>
+            <div class="formula">Inversión / Transacciones</div>
+        </div>
+        <div class="kpi-card">
+            <h3>Ticket Medio (AOV)</h3>
+            <div class="value">$89.52</div>
+            <div class="formula">Ingresos / Transacciones</div>
+        </div>
+        <div class="kpi-card">
+            <h3>Ingreso por Sesión</h3>
+            <div class="value">$2.05</div>
+            <div class="formula">Ingresos / Sesiones</div>
+        </div>
+        <div class="kpi-card">
+            <h3>Inversión Total</h3>
+            <div class="value">$1,018,290</div>
+            <div class="formula">Gasto total en Ads</div>
+        </div>
+    </div>
+
+    <!-- Sección de Gráficos -->
+    <div class="charts-grid">
+        <!-- Gráfico de Barras: Volumen vs Eficiencia por canal -->
+        <div class="chart-container">
+            <h2>Rendimiento e Ingresos por Canal</h2>
+            <canvas id="barChart"></canvas>
+        </div>
+        
+        <!-- Gráfico de Donut: Distribución de Región -->
+        <div class="chart-container">
+            <h2>Distribución de Ingresos por Región</h2>
+            <canvas id="doughnutChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Script de configuración de Chart.js -->
+    <script>
+        // 1. Gráfico de Ingresos por Canal
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        const barChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Paid Search', 'Organic Search', 'Direct', 'Email', 'Referral', 'Social', 'Paid Social', 'Display', 'Affiliate'],
+                datasets: [{
+                    label: 'Ingresos Generados ($)',
+                    data: [9479571, 8298327, 5336254, 2775683, 1500989, 1418346, 1273143, 879508, 863308],
+                    backgroundColor: 'rgba(37, 99, 235, 0.8)', // Azul principal
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                return 'Ingresos: $' + value.toLocaleString('en-US');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + (value/1000000) + 'M'; // Formato de millones
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Gráfico de Regiones
+        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+        const doughnutChart = new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: ['Europe', 'North America', 'LatAm'],
+                datasets: [{
+                    data: [21796704, 6296540, 3731889],
+                    backgroundColor: [
+                        '#2563eb', // Europe (Azul oscuro)
+                        '#60a5fa', // North America (Azul claro)
+                        '#10b981'  // LatAm (Verde éxito)
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { padding: 20 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let value = context.raw;
+                                return ' $' + value.toLocaleString('en-US');
+                            }
+                        }
+                    }
+                },
+                cutout: '70%' // Hace el anillo más delgado y moderno
+            }
+        });
+    </script>
+</body>
+</html>
